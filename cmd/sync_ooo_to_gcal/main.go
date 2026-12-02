@@ -229,15 +229,15 @@ func (e *Event) Run(ctx context.Context) {
 	var syncErrs []error
 
 	for _, req := range requestsToProcess {
-		mapping, err := userCalendarStore.GetUserCalendarMapping(ctx, req.Request.UserEmail)
-
-		if err != nil {
-			core.Die("Calendar lookup failed: %v", err)
+		mapping, found := mappingsByEmail[req.Request.UserEmail]
+		if !found {
+			log.Printf("Skipping user %s: no calendar mapping", req.Request.UserEmail)
+			continue
 		}
 
 		calendarIDs := []string{"primary"}
 
-		if mapping != nil && len(mapping.CalendarIDs) > 0 {
+		if len(mapping.CalendarIDs) > 0 {
 			calendarIDs = mapping.CalendarIDs
 		} else {
 			log.Printf(
