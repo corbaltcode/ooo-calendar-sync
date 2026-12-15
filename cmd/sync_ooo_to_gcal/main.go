@@ -326,6 +326,24 @@ func handler(ctx context.Context, e json.RawMessage) error {
 		}
 	}
 
+	windows := core.DefaultSyncWindows(time.Now())
+
+	if ev.PeriodStart == "" {
+		ev.PeriodStart = windows.PeriodStart.Format(time.RFC3339)
+	}
+	if ev.PeriodEnd == "" {
+		ev.PeriodEnd = windows.PeriodEnd.Format(time.RFC3339)
+	}
+
+	if ev.FilterBy == "activity" {
+		if ev.ActivityStart == "" {
+			ev.ActivityStart = windows.ActivityStart.Format(time.RFC3339)
+		}
+		if ev.ActivityEnd == "" {
+			ev.ActivityEnd = windows.ActivityEnd.Format(time.RFC3339)
+		}
+	}
+
 	ev.Run(ctx)
 	return nil
 }
